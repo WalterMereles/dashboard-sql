@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de Archivos Procesados</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script defer src="app.js"></script>
+</head>
+
+<body>
+  <header>
+    <h1>Panel de Archivos Procesados - Software Support</h1>
+    <button id="toggleTheme">🌙 Modo oscuro</button>
+  </header>
+
+  <!-- 🔹 Resumen General -->
+  <section id="resumenGeneral">
+    <h2>Resumen General</h2>
+    <div id="numerosResumen" class="resumen-numeros"></div>
+    <canvas id="chartResumen" height="180"></canvas>
+  </section>
+
+  <!-- 🔹 Resumen por Clientes -->
+  <section id="resumenClientes">
+    <h2>Resumen por Clientes</h2>
+    <div id="numerosClientes" class="clientes-grid"></div>
+  </section>
+
+  <!-- 🔹 Gráfico Total de Páginas -->
+  <section id="graficoPaginas">
+    <h2>Total de Páginas por Cliente</h2>
+    <div class="chart-container">
+      <canvas id="chartPaginas" height="120"></canvas>
+    </div>
+  </section>
+
+  <!-- 🔹 Consultas -->
+  <section id="consultas">
+    <h2>Consultas Personalizadas</h2>
+    <form id="consultaForm">
+      <select id="clienteSelect">
+        <option value="">Todos los Clientes</option>
+        <option value="ANDE">ANDE</option>
+        <option value="DNCP">DNCP</option>
+        <option value="ESSAP">ESSAP</option>
+        <option value="SENAVE">SENAVE</option>
+        <option value="MEC">MEC</option>
+        <option value="DNIT">DNIT</option>
+      </select>
+
+      <select id="retornadoSelect">
+        <option value="">Retornado?</option>
+        <option value="true">Sí</option>
+        <option value="false">No</option>
+      </select>
+
+      <select id="rotoSelect">
+        <option value="">Roto?</option>
+        <option value="true">Sí</option>
+        <option value="false">No</option>
+      </select>
+
+      <input type="text" id="formularioInput" placeholder="Formulario" />
+      <input type="text" id="nombrerenombradoInput" placeholder="Nombrerenombrado" />
+      <input type="text" id="uuidInput" placeholder="UUID PDF" />
+      <input type="text" id="carpetaFechaInput" placeholder="Carpeta Fecha" />
+
+      <button type="submit">Consultar</button>
+    </form>
+
+    <table id="tablaResultados">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Cliente</th>
+          <th>Archivo</th>
+          <th>Retornado</th>
+          <th>Roto</th>
+          <th>UUID PDF</th>
+          <th>Carpeta Fecha</th>
+          <th>Formulario</th>
+          <th>Páginas</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <div id="paginacion">
+      <button id="prevPage">Anterior</button>
+      <span id="pageInfo">Página 1</span>
+      <button id="nextPage">Siguiente</button>
+    </div>
+  </section>
+  <!-- 🔹 Reporte de Retornos por Carpeta -->
+<section id="retornosCarpeta">
+  <h2>📂 Reporte de Retornos por Carpeta</h2>
+
+  <div id="filtrosRetornos">
+    <label>Cliente:</label>
+    <select id="clienteFiltro">
+      <option value="">-- Todos --</option>
+      <option value="ANDE">ANDE</option>
+      <option value="DNCP">DNCP</option>
+      <option value="ESSAP">ESSAP</option>
+      <option value="SENAVE">SENAVE</option>
+      <option value="MEC">MEC</option>
+      <option value="DNIT">DNIT</option>
+    </select>
+
+    <label>Formulario:</label>
+    <input list="formulariosList" id="formularioFiltro" placeholder="Seleccionar o escribir..." />
+    <datalist id="formulariosList"></datalist>
+
+    <label>Carpeta Fecha:</label>
+    <input list="carpetasList" id="fechaFiltro" placeholder="Seleccionar o escribir..." />
+    <datalist id="carpetasList"></datalist>
+
+    <button id="btnBuscarRetornos">Buscar</button>
+  </div>
+
+  <div id="resultadoRetornos"></div>
+  <canvas id="chartRetornos" height="10"></canvas>
+</section>
+
+  <script>
+    const toggleBtn = document.getElementById("toggleTheme");
+    toggleBtn.addEventListener("click", () => {
+      document.body.classList.toggle("dark-mode");
+      toggleBtn.textContent = document.body.classList.contains("dark-mode")
+        ? "☀️ Modo claro"
+        : "🌙 Modo oscuro";
+    });
+  </script>
+
+ 
+
+
+</body>
+</html>
