@@ -7,12 +7,68 @@
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script defer src="app.js"></script>
+  <style>
+    /* 🔹 Navbar global */
+    nav {
+      background: #038af8;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.6rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    nav .nav-left, nav .nav-right {
+      border-radius: 80px;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      transition: opacity 0.2s;
+    }
+
+    nav a:hover {
+      opacity: 0.8;
+    }
+
+    #toggleTheme {
+      background: none;
+      border: none;
+      color: white;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    header {
+      text-align: center;
+      padding: 1rem;
+    }
+  </style>
 </head>
 
 <body>
+  <!-- 🔹 Navbar Superior -->
+  <nav>
+    <div class="nav-left">
+      <strong>📊 Software Support</strong>
+      <a href="index.html">🏠 Dashboard</a>
+      <a href="cargar_manifiesto.html">📦 Cargar Manifiestos</a>
+    </div>
+    <div class="nav-right">
+      <button id="toggleTheme">🌙 Modo oscuro</button>
+    </div>
+  </nav>
+
   <header>
-    <h1>Panel de Archivos Procesados - Software Support</h1>
-    <button id="toggleTheme">🌙 Modo oscuro</button>
+    <h1>Panel de Archivos Procesados</h1>
   </header>
 
   <!-- 🔹 Resumen General -->
@@ -93,38 +149,42 @@
       <button id="nextPage">Siguiente</button>
     </div>
   </section>
+
   <!-- 🔹 Reporte de Retornos por Carpeta -->
-<section id="retornosCarpeta">
-  <h2>📂 Reporte de Retornos por Carpeta</h2>
+  <section id="retornosCarpeta">
+    <h2>📂 Reporte de Retornos por Carpeta</h2>
 
-  <div id="filtrosRetornos">
-    <label>Cliente:</label>
-    <select id="clienteFiltro">
-      <option value="">-- Todos --</option>
-      <option value="ANDE">ANDE</option>
-      <option value="DNCP">DNCP</option>
-      <option value="ESSAP">ESSAP</option>
-      <option value="SENAVE">SENAVE</option>
-      <option value="MEC">MEC</option>
-      <option value="DNIT">DNIT</option>
-    </select>
+    <div id="filtrosRetornos">
+      <label>Cliente:</label>
+      <select id="clienteFiltro">
+        <option value="">-- Todos --</option>
+        <option value="ANDE">ANDE</option>
+        <option value="DNCP">DNCP</option>
+        <option value="ESSAP">ESSAP</option>
+        <option value="SENAVE">SENAVE</option>
+        <option value="MEC">MEC</option>
+        <option value="DNIT">DNIT</option>
+      </select>
 
-    <label>Formulario:</label>
-    <input list="formulariosList" id="formularioFiltro" placeholder="Seleccionar o escribir..." />
-    <datalist id="formulariosList"></datalist>
+      <label>Formulario:</label>
+      <input list="formulariosList" id="formularioFiltro" placeholder="Seleccionar o escribir..." />
+      <datalist id="formulariosList"></datalist>
 
-    <label>Carpeta Fecha:</label>
-    <input list="carpetasList" id="fechaFiltro" placeholder="Seleccionar o escribir..." />
-    <datalist id="carpetasList"></datalist>
+      <label>Carpeta Fecha:</label>
+      <input list="carpetasList" id="fechaFiltro" placeholder="Seleccionar o escribir..." />
+      <datalist id="carpetasList"></datalist>
 
-    <button id="btnBuscarRetornos">Buscar</button>
-  </div>
+      <button id="btnBuscarRetornos">Buscar</button>
+    </div>
 
-  <div id="resultadoRetornos"></div>
-  <canvas id="chartRetornos" height="10"></canvas>
-</section>
+    <div id="resultadoRetornos"></div>
+    <canvas id="chartRetornos" height="10"></canvas>
+
+    
+  </section>
 
   <script>
+    // Mantiene el mismo modo oscuro
     const toggleBtn = document.getElementById("toggleTheme");
     toggleBtn.addEventListener("click", () => {
       document.body.classList.toggle("dark-mode");
@@ -133,9 +193,5 @@
         : "🌙 Modo oscuro";
     });
   </script>
-
- 
-
-
 </body>
 </html>

@@ -3,6 +3,9 @@ import { createServer } from "http";
 import { Pool } from "pg";
 import bodyParser from "body-parser";
 import cors from "cors";
+import multer from "multer";
+import fs from "fs";
+import { parse } from "csv-parse";
 
 const app = express();
 const http = createServer(app);
@@ -11,16 +14,19 @@ const PORT = process.env.PORT || 3000;
 // 🧩 Configuración PostgreSQL
 const pool = new Pool({
   user: "postgres",
-  host: "192.168.11.120",
+  host: "localhost",
   database: "control",
-  password: "postgres16",
-  port: 5432
+  password: "postgres",
+  port: 5432,
 });
 
 // Middlewares
 app.use(cors());
 app.use(bodyParser.json());
 app.use(express.static("public"));
+
+// --- Configuración de subida de archivos ---
+const upload = multer({ dest: "uploads/" });
 
 // 🧠 Endpoint general de consultas
 app.post("/api/query", async (req, res) => {
@@ -136,7 +142,7 @@ app.post("/api/query", async (req, res) => {
           FROM control_procesados.archivos
           WHERE 1=1
         `;
-        
+
         queryParams = [];
         let i = 0;
 
@@ -181,12 +187,12 @@ app.post("/api/query", async (req, res) => {
 
         const [formResult, carpetaResult] = await Promise.all([
           pool.query(formulariosQuery),
-          pool.query(carpetasQuery)
+          pool.query(carpetasQuery),
         ]);
 
         return res.json({
-          formularios: formResult.rows.map(r => r.formulario),
-          carpetas: carpetaResult.rows.map(r => r.carpeta_fecha)
+          formularios: formResult.rows.map((r) => r.formulario),
+          carpetas: carpetaResult.rows.map((r) => r.carpeta_fecha),
         });
 
       default:
@@ -200,6 +206,74 @@ app.post("/api/query", async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+
+// 🆕 Endpoint: carga de manifiestos CSV
+app.post(
+  "/api/cargar-manifiesto",
+  upload.single("archivo"),
+  async (req, res) => {
+    const cliente = req.body.cliente;
+    const filePath = req.file.path;
+
+    if (!cliente || !req.file) {
+      return res
+        .status(400)
+        .json({ error: "Debe indicar cliente y archivo CSV" });
+    }
+
+    try {
+      const registros = [];
+
+      const parser = fs
+        .createReadStream(filePath)
+        .pipe(parse({ delimiter: ";", columns: true, trim: true }));
+
+      for await (const row of parser) {
+        registros.push({
+          formulario: row.formulario,
+          carpeta_fecha: row.carpeta_fecha,
+          archivos_esperados: parseInt(row.archivos),
+          paginas_esperadas: parseInt(row.paginas),
+          fecha_tope_entrega: row.fecha_entrega
+            ? row.fecha_entrega.split("/").reverse().join("-")
+            : null,
+        });
+      }
+
+      for (const r of registros) {
+        await pool.query(
+          `
+        INSERT INTO control_procesados.lotes_manifiesto
+        (cliente, formulario, carpeta_fecha, archivos_esperados, paginas_esperadas, fecha_tope_entrega)
+        VALUES ($1, $2, $3, $4, $5, $6)
+        ON CONFLICT (cliente, formulario, carpeta_fecha)
+        DO UPDATE SET
+          archivos_esperados = EXCLUDED.archivos_esperados,
+          paginas_esperadas = EXCLUDED.paginas_esperadas,
+          fecha_tope_entrega = EXCLUDED.fecha_tope_entrega,
+          fecha_carga_manifiesto = now();
+        `,
+          [
+            cliente,
+            r.formulario,
+            r.carpeta_fecha,
+            r.archivos_esperados,
+            r.paginas_esperadas,
+            r.fecha_tope_entrega,
+          ]
+        );
+      }
+
+      fs.unlinkSync(filePath);
+      res.json({
+        mensaje: `✅ ${registros.length} registros cargados para ${cliente}`,
+      });
+    } catch (err) {
+      console.error("❌ Error cargando CSV:", err);
+      res.status(500).json({ error: err.message });
+    }
+  }
+);
 
 // 🚀 Arrancar servidor
 http.listen(PORT, () =>

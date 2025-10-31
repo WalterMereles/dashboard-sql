@@ -4,9 +4,9 @@ const { Pool } = pg;
 
 // Configura con tus datos
 export const pool = new Pool({
-  host: "192.168.11.120",
+  host: "localhost",
   user: "postgres",
-  password: "postgres16",
+  password: "postgres",
   database: "control",
   port: 5432,
 });
